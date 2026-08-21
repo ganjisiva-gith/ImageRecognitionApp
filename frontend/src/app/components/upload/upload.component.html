@@ -1,0 +1,82 @@
+<div class="page">
+  <div class="page-header">
+    <h1>Upload an image</h1>
+    <p class="subtitle">Drag and drop, or browse a file. We'll run AI analysis and OCR text extraction automatically.</p>
+  </div>
+
+  <div class="layout">
+    <div
+      class="dropzone card"
+      [class.dragging]="isDragging"
+      [class.has-preview]="previewUrl"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <ng-container *ngIf="!previewUrl">
+        <div class="dropzone-icon">📤</div>
+        <p class="dropzone-title">Drag & drop an image here</p>
+        <p class="dropzone-subtitle">or</p>
+        <label class="btn btn-primary">
+          Browse files
+          <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
+        </label>
+        <p class="dropzone-hint">JPG, PNG, WEBP, BMP, GIF, TIFF — up to 25MB</p>
+      </ng-container>
+
+      <ng-container *ngIf="previewUrl">
+        <img [src]="previewUrl" alt="Preview" class="preview-image" />
+        <div class="preview-meta" *ngIf="selectedFile">
+          <span class="chip">{{ selectedFile.name }}</span>
+          <span class="chip">{{ formatBytes(selectedFile.size) }}</span>
+        </div>
+        <div class="preview-actions" *ngIf="!result">
+          <button class="btn btn-secondary" (click)="reset()" [disabled]="uploading">Choose another</button>
+          <button class="btn btn-primary" (click)="upload()" [disabled]="uploading">
+            <span class="spinner" *ngIf="uploading"></span>
+            {{ uploading ? 'Analyzing…' : 'Upload & Analyze' }}
+          </button>
+        </div>
+      </ng-container>
+    </div>
+
+    <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <div class="result card" *ngIf="result">
+      <div class="result-header">
+        <h2>Analysis complete</h2>
+        <span class="badge" [ngClass]="'badge-' + result.status.toLowerCase()">{{ result.status }}</span>
+      </div>
+
+      <div class="result-section" *ngIf="result.aiSummary">
+        <h3>AI Summary</h3>
+        <p>{{ result.aiSummary }}</p>
+      </div>
+
+      <div class="result-section" *ngIf="result.aiLabels?.length">
+        <h3>Labels</h3>
+        <div class="label-list">
+          <span class="chip" *ngFor="let label of result.aiLabels">
+            {{ label.label }} <span class="label-confidence">{{ (label.confidence * 100).toFixed(0) }}%</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="result-section" *ngIf="result.ocrText !== null">
+        <h3>Extracted Text (OCR) <span class="muted" *ngIf="result.ocrConfidence !== null">— {{ result.ocrConfidence?.toFixed(0) }}% confidence</span></h3>
+        <pre class="ocr-text" *ngIf="result.ocrText">{{ result.ocrText }}</pre>
+        <p class="muted" *ngIf="!result.ocrText">No text detected in this image.</p>
+      </div>
+
+      <div class="result-section" *ngIf="result.errorMessage">
+        <h3>Error</h3>
+        <p class="error-text">{{ result.errorMessage }}</p>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-secondary" (click)="reset()">Upload another</button>
+        <button class="btn btn-primary" (click)="viewHistory()">View in History</button>
+      </div>
+    </div>
+  </div>
+</div>

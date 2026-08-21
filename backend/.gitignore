@@ -1,0 +1,6 @@
+bin/
+obj/
+UploadedImages/
+tessdata/*.traineddata
+*.user
+appsettings.Local.json

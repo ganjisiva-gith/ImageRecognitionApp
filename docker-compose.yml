@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: imagerecognition-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: imagerecognition
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend/ImageRecognition.API
+    container_name: imagerecognition-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=imagerecognition;Username=postgres;Password=postgres"
+      AiAnalysis__Provider: "Mock"
+    ports:
+      - "5000:8080"
+    volumes:
+      - uploaded_images:/app/UploadedImages
+      - ./backend/ImageRecognition.API/tessdata:/app/tessdata
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: imagerecognition-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+
+volumes:
+  pgdata:
+  uploaded_images:

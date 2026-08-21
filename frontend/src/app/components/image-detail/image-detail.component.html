@@ -1,0 +1,68 @@
+<div class="page">
+  <button class="back-link" (click)="goBack()">← Back to History</button>
+
+  <div class="loading-state" *ngIf="loading">
+    <span class="spinner"></span> Loading…
+  </div>
+
+  <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="detail-layout" *ngIf="!loading && image">
+    <div class="image-panel card">
+      <img [src]="getFileUrl()" [alt]="image.originalFileName" />
+    </div>
+
+    <div class="info-panel">
+      <div class="card info-card">
+        <div class="info-header">
+          <div>
+            <h1>{{ image.originalFileName }}</h1>
+            <p class="meta-line">
+              {{ image.width }}×{{ image.height }} · {{ formatBytes(image.fileSizeBytes) }} · {{ image.contentType }}
+            </p>
+          </div>
+          <span class="badge" [ngClass]="'badge-' + image.status.toLowerCase()">{{ image.status }}</span>
+        </div>
+
+        <div class="timeline">
+          <span>Uploaded {{ image.uploadedAtUtc | date:'medium' }}</span>
+          <span *ngIf="image.processedAtUtc">· Processed {{ image.processedAtUtc | date:'medium' }}</span>
+          <span *ngIf="image.reprocessCount > 0">· Reprocessed {{ image.reprocessCount }}×</span>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" (click)="reprocess()" [disabled]="reprocessing">
+            <span class="spinner" *ngIf="reprocessing"></span>
+            {{ reprocessing ? 'Reprocessing…' : 'Reprocess' }}
+          </button>
+          <button class="btn btn-danger" (click)="delete()" [disabled]="deleting">Delete</button>
+        </div>
+      </div>
+
+      <div class="card result-section-card" *ngIf="image.aiSummary">
+        <h3>AI Summary</h3>
+        <p>{{ image.aiSummary }}</p>
+      </div>
+
+      <div class="card result-section-card" *ngIf="image.aiLabels?.length">
+        <h3>Labels</h3>
+        <div class="label-list">
+          <span class="chip" *ngFor="let label of image.aiLabels">
+            {{ label.label }} <span class="label-confidence">{{ (label.confidence * 100).toFixed(0) }}%</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="card result-section-card" *ngIf="image.ocrText !== null">
+        <h3>Extracted Text (OCR) <span class="muted" *ngIf="image.ocrConfidence !== null">— {{ image.ocrConfidence?.toFixed(0) }}% confidence</span></h3>
+        <pre class="ocr-text" *ngIf="image.ocrText">{{ image.ocrText }}</pre>
+        <p class="muted" *ngIf="!image.ocrText">No text detected in this image.</p>
+      </div>
+
+      <div class="card result-section-card" *ngIf="image.errorMessage">
+        <h3>Error</h3>
+        <p class="error-text">{{ image.errorMessage }}</p>
+      </div>
+    </div>
+  </div>
+</div>

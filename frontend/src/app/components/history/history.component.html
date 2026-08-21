@@ -1,0 +1,38 @@
+<div class="page">
+  <div class="page-header">
+    <h1>History</h1>
+    <p class="subtitle">All previously analyzed images. Click a card to view full details.</p>
+  </div>
+
+  <div class="loading-state" *ngIf="loading">
+    <span class="spinner"></span> Loading history…
+  </div>
+
+  <div class="error-banner" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="empty-state card" *ngIf="!loading && !errorMessage && items.length === 0">
+    <p>No images yet.</p>
+    <a routerLink="/upload" class="btn btn-primary">Upload your first image</a>
+  </div>
+
+  <div class="grid" *ngIf="!loading && items.length > 0">
+    <a class="item-card card" *ngFor="let item of items" [routerLink]="['/history', item.id]">
+      <div class="thumb-wrap">
+        <img [src]="getFileUrl(item.id)" [alt]="item.originalFileName" class="thumb" />
+        <span class="badge" [ngClass]="'badge-' + item.status.toLowerCase()">{{ item.status }}</span>
+      </div>
+      <div class="item-body">
+        <p class="item-name" [title]="item.originalFileName">{{ item.originalFileName }}</p>
+        <p class="item-meta">{{ item.width }}×{{ item.height }} · {{ formatBytes(item.fileSizeBytes) }}</p>
+        <p class="item-summary" *ngIf="item.aiSummary">{{ item.aiSummary }}</p>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-secondary" (click)="reprocess(item, $event)" [disabled]="processingIds.has(item.id)">
+          <span class="spinner" *ngIf="processingIds.has(item.id)"></span>
+          {{ processingIds.has(item.id) ? 'Reprocessing…' : 'Reprocess' }}
+        </button>
+        <button class="btn btn-danger" (click)="delete(item, $event)">Delete</button>
+      </div>
+    </a>
+  </div>
+</div>
